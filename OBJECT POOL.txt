@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class ObjectPool : MonoBehaviour
+{
+    public static ObjectPool Instance;
+
+    public GameObject obstaclePrefab;
+    public int poolSize = 20;
+
+    private List<GameObject> pool = new List<GameObject>();
+
+    private void Awake()
+    {
+        Instance = this;
+
+        for (int i = 0; i < poolSize; i++)
+        {
+            GameObject obj = Instantiate(obstaclePrefab);
+            obj.SetActive(false);
+            pool.Add(obj);
+        }
+    }
+
+    public GameObject GetObject()
+    {
+        foreach (GameObject obj in pool)
+        {
+            if (!obj.activeInHierarchy)
+            {
+                obj.SetActive(true);
+                return obj;
+            }
+        }
+
+        // Pool শেষ হয়ে গেলে নতুন Object তৈরি করবে
+        GameObject newObj = Instantiate(obstaclePrefab);
+        newObj.SetActive(true);
+        pool.Add(newObj);
+
+        return newObj;
+    }
+
+
+   IEnumerator SpawnObstacles()
+{
+    while (true)
+    {
+        float waitTime = Random.Range(0.2f, 2f);
+
+        yield return new WaitForSeconds(waitTime);
+
+        GameObject obj = ObjectPool.Instance.GetObject();
+
+        obj.transform.position = spawnPoint.position;
+        obj.transform.rotation = Quaternion.identity;
+    }
+}
+}
